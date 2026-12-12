@@ -4,7 +4,7 @@ import type { StudyScene, RenderContext } from './StudyScene'
 
 export class TorusKnotScene implements StudyScene {
   readonly settings = {
-    exponent: 3, rings: 16, lanes: 8, turns: 1, size: 0.3,
+    exponent: 3, rings: 50, lanes: 8, turns: 1, size: 0.3,
     ambient: 1, directional: 3, bloom: 0, duration: 8,
   }
   readonly controls = [
