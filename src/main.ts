@@ -10,8 +10,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div class="intro"><h1>Light tunnel</h1><p>有限のポリゴンから、無限に続く奥行きを。</p></div>
       <fieldset id="parameters">
         <label>投影指数 <output id="exponent-value"></output><input id="exponent" type="range" min="1" max="6" step="0.1"></label>
-        <label>奥行きの配置数 <output id="rings-value"></output><input id="rings" type="range" min="16" max="160" step="1"></label>
-        <label>角度方向の配置数 <output id="lanes-value"></output><input id="lanes" type="range" min="4" max="24" step="1"></label>
+        <label>奥行きの配置数 <output id="rings-value"></output><input id="rings" type="range" min="1" max="160" step="1"></label>
+        <label>角度方向の配置数 <output id="lanes-value"></output><input id="lanes" type="range" min="1" max="24" step="1"></label>
         <label>発光強度 <output id="intensity-value"></output><input id="intensity" type="range" min="1" max="12" step="0.1"></label>
         <label>Bloom <output id="bloom-value"></output><input id="bloom" type="range" min="0" max="2" step="0.05"></label>
         <label>ループ秒数 <output id="duration-value"></output><input id="duration" type="range" min="2" max="16" step="1"></label>

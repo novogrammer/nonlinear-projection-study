@@ -12,7 +12,7 @@ export interface TunnelSettings {
 }
 
 export const settings: TunnelSettings = {
-  exponent: 3, rings: 80, lanes: 12, intensity: 5, bloom: 0.8, duration: 8,
+  exponent: 3, rings: 16, lanes: 8, intensity: 7.5, bloom: 0.2, duration: 8,
 }
 
 /** Time is supplied by the caller; the shader never uses the built-in clock. */
