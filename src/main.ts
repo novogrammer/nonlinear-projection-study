@@ -6,7 +6,6 @@ import { ScenePlayer } from './ScenePlayer'
 import { exportVideo } from './exportVideo'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <header>NONLINEAR PROJECTION STUDY</header>
   <main>
     <section class="viewport" aria-label="シーンのプレビュー"><canvas aria-label="非線形投影のプレビュー"></canvas></section>
     <section class="controls" aria-label="投影と動画の設定">

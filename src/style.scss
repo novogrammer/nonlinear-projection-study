@@ -17,6 +17,8 @@ input[type=range] { display: block; width: 100%; margin: 12px 0 0; accent-color:
 select { display: block; width: 100%; margin-top: 10px; padding: 10px; font: inherit; color: #dcefff; background: #142333; border: 1px solid #3a5267; border-radius: 4px; }
 button, a { font: inherit; font-size: 12px; border: 1px solid #3a5267; border-radius: 4px; padding: 11px 16px; background: #142333; color: #dcefff; cursor: pointer; }
 button:hover, a:hover { background: #203b51; }
+header a { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+header a:hover { background: none; color: #dcefff; }
 button:disabled { opacity: .45; cursor: wait; }
 .transport { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 16px; }
 #clock { font-size: 12px; font-variant-numeric: tabular-nums; color: #91a6b9; }
