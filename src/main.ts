@@ -1,5 +1,5 @@
 import './style.scss'
-import { TunnelScene, settings } from './TunnelScene'
+import { TunnelScene } from './TunnelScene'
 import { exportVideo } from './exportVideo'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
@@ -33,6 +33,7 @@ const timeline = element<HTMLInputElement>('timeline')
 const status = element<HTMLParagraphElement>('status')
 const download = element<HTMLAnchorElement>('download')
 const scene = new TunnelScene(document.querySelector('canvas')!)
+const settings = scene.settings
 let playing = true
 let exporting = false
 let time = 0
@@ -48,7 +49,7 @@ for (const key of Object.keys(settings) as (keyof typeof settings)[]) {
   input.addEventListener('input', () => {
     settings[key] = Number(input.value)
     output.value = input.value
-    time %= settings.duration
+    time %= scene.duration
   })
 }
 
@@ -56,7 +57,7 @@ function updatePlay() { play.textContent = playing ? '一時停止' : '再生' }
 play.addEventListener('click', () => { playing = !playing; updatePlay() })
 timeline.addEventListener('input', () => {
   playing = false
-  time = Number(timeline.value) * settings.duration
+  time = Number(timeline.value) * scene.duration
   updatePlay()
 })
 
@@ -64,8 +65,8 @@ async function preview(now: number) {
   const delta = (now - lastTime) / 1000
   lastTime = now
   if (!exporting) {
-    if (playing) time = (time + delta) % settings.duration
-    timeline.value = String(time / settings.duration)
+    if (playing) time = (time + delta) % scene.duration
+    timeline.value = String(time / scene.duration)
     element<HTMLOutputElement>('clock').value = `${time.toFixed(2)} s`
     try {
       previewFrame = scene.renderAt(time)

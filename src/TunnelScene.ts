@@ -11,12 +11,14 @@ export interface TunnelSettings {
   duration: number
 }
 
-export const settings: TunnelSettings = {
-  exponent: 3, rings: 16, lanes: 8, intensity: 7.5, bloom: 0.2, duration: 8,
-}
-
 /** Time is supplied by the caller; the shader never uses the built-in clock. */
 export class TunnelScene {
+  readonly settings: TunnelSettings = {
+    exponent: 3, rings: 16, lanes: 8, intensity: 7.5, bloom: 0.2, duration: 8,
+  }
+
+  get duration(): number { return this.settings.duration }
+
   readonly canvas: HTMLCanvasElement
   readonly width = 720
   readonly height = 720
@@ -26,10 +28,10 @@ export class TunnelScene {
   // Our vertexNode supplies clip coordinates independently of that projection.
   private readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private readonly phase = uniform(0)
-  private readonly exponent = uniform(settings.exponent)
-  private readonly rings = uniform(settings.rings)
-  private readonly lanes = uniform(settings.lanes)
-  private readonly intensity = uniform(settings.intensity)
+  private readonly exponent = uniform(this.settings.exponent)
+  private readonly rings = uniform(this.settings.rings)
+  private readonly lanes = uniform(this.settings.lanes)
+  private readonly intensity = uniform(this.settings.intensity)
   private readonly webglDepth = uniform(0)
   private readonly geometry = new THREE.PlaneGeometry(1, 1, 1, 4)
   private readonly material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })
@@ -63,12 +65,12 @@ export class TunnelScene {
     this.material.colorNode = vec3(0.25, 0.65, 1).mul(this.intensity)
     this.mesh = new THREE.InstancedMesh(this.geometry, this.material, 160 * 24)
     this.mesh.frustumCulled = false
-    this.mesh.count = settings.rings * settings.lanes
+    this.mesh.count = this.settings.rings * this.settings.lanes
     this.scene.add(this.mesh)
 
     const scenePass = pass(this.scene, this.camera)
     const color = scenePass.getTextureNode('output')
-    this.glow = bloom(color, settings.bloom, 0.35, 1)
+    this.glow = bloom(color, this.settings.bloom, 0.35, 1)
     this.pipeline = new THREE.RenderPipeline(this.renderer)
     this.pipeline.outputNode = color.add(this.glow)
   }
@@ -81,13 +83,13 @@ export class TunnelScene {
       if (!request) return
       this.request = undefined
       try {
-        this.phase.value = ((request.time / settings.duration) % 1 + 1) % 1
-        this.exponent.value = settings.exponent
-        this.rings.value = settings.rings
-        this.lanes.value = settings.lanes
-        this.intensity.value = settings.intensity
-        this.glow.strength.value = settings.bloom
-        this.mesh.count = settings.rings * settings.lanes
+        this.phase.value = ((request.time / this.settings.duration) % 1 + 1) % 1
+        this.exponent.value = this.settings.exponent
+        this.rings.value = this.settings.rings
+        this.lanes.value = this.settings.lanes
+        this.intensity.value = this.settings.intensity
+        this.glow.strength.value = this.settings.bloom
+        this.mesh.count = this.settings.rings * this.settings.lanes
         this.pipeline.render()
         request.resolve()
       } catch (error) {

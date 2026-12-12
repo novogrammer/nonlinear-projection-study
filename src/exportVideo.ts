@@ -1,9 +1,9 @@
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo } from 'mediabunny'
-import { TunnelScene, settings } from './TunnelScene'
+import { TunnelScene } from './TunnelScene'
 
 export async function exportVideo(scene: TunnelScene, onProgress: (progress: number) => void) {
   const fps = 30
-  const duration = settings.duration
+  const duration = scene.duration
   if (!await canEncodeVideo('avc', { width: scene.width, height: scene.height, frameRate: fps })) {
     throw new Error('この環境ではH.264の動画出力を利用できません。')
   }
