@@ -4,13 +4,14 @@ import type { StudyScene, RenderContext } from './StudyScene'
 
 export class TorusKnotScene implements StudyScene {
   readonly settings = {
-    exponent: 3, rings: 16, lanes: 8, size: 0.3,
+    exponent: 3, rings: 16, lanes: 8, turns: 1, size: 0.3,
     ambient: 1, directional: 3, bloom: 0, duration: 8,
   }
   readonly controls = [
     this.control('exponent', '投影指数', 1, 6, 0.1),
     this.control('rings', '奥行きの配置数', 1, 160, 1),
     this.control('lanes', '角度方向の配置数', 1, 24, 1),
+    this.control('turns', '配置の巻き数', -3, 3, 0.1),
     this.control('size', 'サイズ', 0.05, 1, 0.05),
     this.control('ambient', '環境光', 0, 4, 0.1),
     this.control('directional', '平行光', 0, 8, 0.1),
@@ -29,6 +30,7 @@ export class TorusKnotScene implements StudyScene {
   private readonly exponent = uniform(this.settings.exponent)
   private readonly rings = uniform(this.settings.rings)
   private readonly lanes = uniform(this.settings.lanes)
+  private readonly turns = uniform(this.settings.turns)
   private readonly size = uniform(this.settings.size)
   private readonly aspect = uniform(1)
   private readonly webglDepth = uniform(0)
@@ -54,11 +56,12 @@ export class TorusKnotScene implements StudyScene {
     this.material.vertexNode = Fn(() => {
       const id = float(instanceIndex)
       const ring = id.div(this.lanes).floor()
-      const angle = id.mod(this.lanes).div(this.lanes).mul(Math.PI * 2)
       const objectPhase = fract(ring.div(this.rings).add(this.phase))
+      const angle = id.mod(this.lanes).div(this.lanes)
+        .add(ring.div(this.rings).mul(this.turns)).mul(Math.PI * 2)
       const radialScale = pow(objectPhase, this.exponent)
       const radius = radialScale.mul(2.8)
-      // Translate each rigid knot to the existing tunnel centers; no spatial twist.
+      // Each ring has a fixed angle offset; animation changes only radius and depth.
       const local = positionGeometry.mul(this.size)
       const x = cos(angle).mul(radius).add(local.x.mul(radialScale)).div(this.aspect)
       const y = sin(angle).mul(radius).add(local.y.mul(radialScale))
@@ -79,6 +82,7 @@ export class TorusKnotScene implements StudyScene {
     this.exponent.value = this.settings.exponent
     this.rings.value = this.settings.rings
     this.lanes.value = this.settings.lanes
+    this.turns.value = this.settings.turns
     this.size.value = this.settings.size
     this.aspect.value = context.width / context.height
     this.webglDepth.value = context.coordinateSystem === THREE.WebGLCoordinateSystem ? 1 : 0
