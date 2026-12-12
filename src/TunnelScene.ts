@@ -18,7 +18,7 @@ export const settings: TunnelSettings = {
 /** Time is supplied by the caller; the shader never uses the built-in clock. */
 export class TunnelScene {
   readonly canvas: HTMLCanvasElement
-  readonly width = 1280
+  readonly width = 720
   readonly height = 720
   readonly renderer: THREE.WebGPURenderer
   private readonly scene = new THREE.Scene()

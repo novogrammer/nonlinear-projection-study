@@ -19,7 +19,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <div class="transport"><button id="play" disabled>一時停止</button><output id="clock">0.00 s</output></div>
       <label class="timeline">再生位置<input id="timeline" type="range" min="0" max="1" step="0.0001" value="0" aria-label="ループ内の再生位置"></label>
       <button id="export" disabled>MP4を書き出す</button>
-      <p class="caption">1280 × 720 / 30 fps / 音声なし</p>
+      <p class="caption">720 × 720 / 30 fps / 音声なし</p>
       <p id="status" role="status" aria-live="polite">描画を準備しています…</p>
       <a id="download" hidden>MP4をダウンロード</a>
     </section>

@@ -5,7 +5,7 @@ body { margin: 0; }
 header { padding: 24px 32px; display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #24303b; font-size: 11px; letter-spacing: .15em; color: #8fa2b4; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: calc(100dvh - 62px); }
 .viewport { display: grid; align-content: center; padding: 32px; background: #03060b; }
-canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid #17222e; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 1px solid #17222e; }
 .controls { padding: 28px 24px; border-left: 1px solid #24303b; }
 h1 { font-size: 24px; font-weight: 500; margin: 0 0 10px; }
 p { font-size: 12px; line-height: 1.8; color: #91a6b9; }
