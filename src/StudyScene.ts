@@ -1,5 +1,14 @@
 import type { Camera, CoordinateSystem, Scene } from 'three/webgpu'
 
+export interface SceneControl {
+  label: string
+  min: number
+  max: number
+  step: number
+  getValue(): number
+  setValue(value: number): void
+}
+
 export interface RenderContext {
   width: number
   height: number
@@ -7,6 +16,7 @@ export interface RenderContext {
 }
 
 export interface StudyScene {
+  readonly controls: readonly SceneControl[]
   readonly scene: Scene
   readonly camera: Camera
   readonly duration: number

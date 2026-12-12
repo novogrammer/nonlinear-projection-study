@@ -14,6 +14,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 label { display: block; font-size: 12px; margin-bottom: 20px; }
 label output { float: right; color: #8bdaff; font-variant-numeric: tabular-nums; }
 input[type=range] { display: block; width: 100%; margin: 12px 0 0; accent-color: #80ceff; cursor: pointer; }
+select { display: block; width: 100%; margin-top: 10px; padding: 10px; font: inherit; color: #dcefff; background: #142333; border: 1px solid #3a5267; border-radius: 4px; }
 button, a { font: inherit; font-size: 12px; border: 1px solid #3a5267; border-radius: 4px; padding: 11px 16px; background: #142333; color: #dcefff; cursor: pointer; }
 button:hover, a:hover { background: #203b51; }
 button:disabled { opacity: .45; cursor: wait; }

@@ -17,6 +17,22 @@ export class TunnelScene implements StudyScene {
     exponent: 3, rings: 16, lanes: 8, intensity: 7.5, bloom: 0.2, duration: 8,
   }
 
+  readonly controls = [
+    this.control('exponent', '投影指数', 1, 6, 0.1),
+    this.control('rings', '奥行きの配置数', 1, 160, 1),
+    this.control('lanes', '角度方向の配置数', 1, 24, 1),
+    this.control('intensity', '発光強度', 1, 12, 0.1),
+    this.control('bloom', 'Bloom', 0, 2, 0.05),
+    this.control('duration', 'ループ秒数', 2, 16, 1),
+  ]
+
+  private control(key: keyof TunnelSettings, label: string, min: number, max: number, step: number) {
+    return { label, min, max, step,
+      getValue: () => this.settings[key],
+      setValue: (value: number) => { this.settings[key] = value },
+    }
+  }
+
   get duration(): number { return this.settings.duration }
 
   get bloom() { return { strength: this.settings.bloom, radius: 0.35, threshold: 1 } }

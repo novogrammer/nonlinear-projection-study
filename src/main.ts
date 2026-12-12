@@ -1,22 +1,20 @@
 import './style.scss'
 import { TunnelScene } from './TunnelScene'
+import { TorusKnotScene } from './TorusKnotScene'
+import type { StudyScene } from './StudyScene'
 import { ScenePlayer } from './ScenePlayer'
 import { exportVideo } from './exportVideo'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <header><span>NONLINEAR PROJECTION STUDY</span><span>01 / LIGHT TUNNEL</span></header>
+  <header>NONLINEAR PROJECTION STUDY</header>
   <main>
-    <section class="viewport" aria-label="トンネルのプレビュー"><canvas aria-label="非線形投影によるライトトンネル"></canvas></section>
+    <section class="viewport" aria-label="シーンのプレビュー"><canvas aria-label="非線形投影のプレビュー"></canvas></section>
     <section class="controls" aria-label="投影と動画の設定">
-      <div class="intro"><h1>Light tunnel</h1><p>有限のポリゴンから、無限に続く奥行きを。</p></div>
-      <fieldset id="parameters">
-        <label>投影指数 <output id="exponent-value"></output><input id="exponent" type="range" min="1" max="6" step="0.1"></label>
-        <label>奥行きの配置数 <output id="rings-value"></output><input id="rings" type="range" min="1" max="160" step="1"></label>
-        <label>角度方向の配置数 <output id="lanes-value"></output><input id="lanes" type="range" min="1" max="24" step="1"></label>
-        <label>発光強度 <output id="intensity-value"></output><input id="intensity" type="range" min="1" max="12" step="0.1"></label>
-        <label>Bloom <output id="bloom-value"></output><input id="bloom" type="range" min="0" max="2" step="0.05"></label>
-        <label>ループ秒数 <output id="duration-value"></output><input id="duration" type="range" min="2" max="16" step="1"></label>
-      </fieldset>
+      <label>シーン<select id="scene" disabled>
+        <option value="torus-knot">Torus knot</option>
+        <option value="light-tunnel">Light tunnel</option>
+      </select></label>
+      <fieldset id="parameters"></fieldset>
       <div class="transport"><button id="play" disabled>一時停止</button><output id="clock">0.00 s</output></div>
       <label class="timeline">再生位置<input id="timeline" type="range" min="0" max="1" step="0.0001" value="0" aria-label="ループ内の再生位置"></label>
       <button id="export" disabled>MP4を書き出す</button>
@@ -33,26 +31,74 @@ const parameters = element<HTMLFieldSetElement>('parameters')
 const timeline = element<HTMLInputElement>('timeline')
 const status = element<HTMLParagraphElement>('status')
 const download = element<HTMLAnchorElement>('download')
-const scene = new TunnelScene()
+const sceneSelect = element<HTMLSelectElement>('scene')
+const scenes = {
+  'torus-knot': { create: () => new TorusKnotScene(), filename: 'nonlinear-projection-torus-knot.mp4' },
+  'light-tunnel': { create: () => new TunnelScene(), filename: 'nonlinear-projection-tunnel.mp4' },
+}
+let activeId: keyof typeof scenes = 'torus-knot'
+let scene: StudyScene = scenes[activeId].create()
 const player = new ScenePlayer(document.querySelector('canvas')!, scene)
-const settings = scene.settings
 let playing = true
 let exporting = false
+let switching = false
 let lastTime = performance.now()
 let previewFrame: Promise<void> = Promise.resolve()
 let downloadUrl: string | undefined
 
-for (const key of Object.keys(settings) as (keyof typeof settings)[]) {
-  const input = element<HTMLInputElement>(key)
-  const output = element<HTMLOutputElement>(`${key}-value`)
-  input.value = String(settings[key])
-  output.value = input.value
-  input.addEventListener('input', () => {
-    settings[key] = Number(input.value)
+function buildControls() {
+  parameters.replaceChildren()
+  for (const [index, control] of scene.controls.entries()) {
+    const label = document.createElement('label')
+    const output = document.createElement('output')
+    const input = document.createElement('input')
+    input.id = `control-${index}`
+    label.htmlFor = input.id
+    label.append(document.createTextNode(control.label), output, input)
+    input.type = 'range'
+    input.min = String(control.min)
+    input.max = String(control.max)
+    input.step = String(control.step)
+    input.value = String(control.getValue())
     output.value = input.value
-    player.time %= player.duration
-  })
+    input.addEventListener('input', () => {
+      control.setValue(Number(input.value))
+      output.value = input.value
+      player.time %= player.duration
+    })
+    parameters.append(label)
+  }
 }
+buildControls()
+
+sceneSelect.addEventListener('change', async () => {
+  if (exporting || switching) return
+  const nextId = sceneSelect.value as keyof typeof scenes
+  if (nextId === activeId) return
+  switching = true
+  sceneSelect.disabled = parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = true
+  try {
+    await previewFrame
+    const nextScene = scenes[nextId].create()
+    try { player.setScene(nextScene) }
+    catch (error) { nextScene.dispose(); throw error }
+    scene = nextScene
+    activeId = nextId
+    buildControls()
+    timeline.value = '0'
+    element<HTMLOutputElement>('clock').value = '0.00 s'
+    download.hidden = true
+    if (downloadUrl) { URL.revokeObjectURL(downloadUrl); downloadUrl = undefined }
+    status.textContent = ''
+  } catch (error) {
+    sceneSelect.value = activeId
+    showError(error)
+  } finally {
+    lastTime = performance.now()
+    switching = false
+    sceneSelect.disabled = parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = false
+  }
+})
 
 function updatePlay() { play.textContent = playing ? '一時停止' : '再生' }
 play.addEventListener('click', () => { playing = !playing; updatePlay() })
@@ -65,7 +111,7 @@ timeline.addEventListener('input', () => {
 async function preview(now: number) {
   const delta = (now - lastTime) / 1000
   lastTime = now
-  if (!exporting) {
+  if (!exporting && !switching) {
     if (playing) player.time = (player.time + delta) % player.duration
     timeline.value = String(player.time / player.duration)
     element<HTMLOutputElement>('clock').value = `${player.time.toFixed(2)} s`
@@ -83,8 +129,9 @@ function showError(error: unknown) {
 }
 
 exportButton.addEventListener('click', async () => {
+  if (switching || exporting) return
   exporting = true
-  parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = true
+  sceneSelect.disabled = parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = true
   download.hidden = true
   const savedTime = player.time
   try {
@@ -96,21 +143,21 @@ exportButton.addEventListener('click', async () => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl)
     downloadUrl = URL.createObjectURL(blob)
     download.href = downloadUrl
-    download.download = 'nonlinear-projection-tunnel.mp4'
+    download.download = scenes[activeId].filename
     download.hidden = false
     status.textContent = '書き出しが完了しました。'
   } catch (error) { showError(error) }
   finally {
     player.time = savedTime
     lastTime = performance.now()
-    parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = false
+    sceneSelect.disabled = parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = false
     exporting = false
   }
 })
 
 player.init().then(() => {
   status.textContent = '描画の準備ができました。'
-  play.disabled = exportButton.disabled = false
+  sceneSelect.disabled = play.disabled = exportButton.disabled = false
   lastTime = performance.now()
   requestAnimationFrame(preview)
 }).catch(showError)
