@@ -1,5 +1,28 @@
 
-body {
-  margin: 0;
-}
+:root { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #dce8f1; background: #080d13; color-scheme: dark; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: 24px 32px; display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #24303b; font-size: 11px; letter-spacing: .15em; color: #8fa2b4; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: calc(100dvh - 62px); }
+.viewport { display: grid; align-content: center; padding: 32px; background: #03060b; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid #17222e; }
+.controls { padding: 28px 24px; border-left: 1px solid #24303b; }
+h1 { font-size: 24px; font-weight: 500; margin: 0 0 10px; }
+p { font-size: 12px; line-height: 1.8; color: #91a6b9; }
+.intro { margin-bottom: 28px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+label { display: block; font-size: 12px; margin-bottom: 20px; }
+label output { float: right; color: #8bdaff; font-variant-numeric: tabular-nums; }
+input[type=range] { display: block; width: 100%; margin: 12px 0 0; accent-color: #80ceff; cursor: pointer; }
+button, a { font: inherit; font-size: 12px; border: 1px solid #3a5267; border-radius: 4px; padding: 11px 16px; background: #142333; color: #dcefff; cursor: pointer; }
+button:hover, a:hover { background: #203b51; }
+button:disabled { opacity: .45; cursor: wait; }
+.transport { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 16px; }
+#clock { font-size: 12px; font-variant-numeric: tabular-nums; color: #91a6b9; }
+.timeline { color: #91a6b9; }
+#export { width: 100%; }
+.caption { font-size: 11px; }
+#download { display: block; text-align: center; text-decoration: none; }
+#download[hidden] { display: none; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } .viewport { padding: 16px; } .controls { border-left: 0; border-top: 1px solid #24303b; } header { padding: 20px 16px; flex-wrap: wrap; } }
 
