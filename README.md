@@ -22,9 +22,13 @@ npm run dev
 
 ## 現在の実装
 
-- `src/TunnelScene.ts`：WebGPURenderer、TSL、InstancedMesh、独自のクリップ空間出力、HDRカラーとBloom。
+- `src/TunnelScene.ts`：TSL、InstancedMesh、独自のクリップ空間出力、HDRカラー、ループ秒数とBloomの設定。
+- `src/StudyScene.ts`：シーンの更新・設定・リソース解放の共通インターフェース。
+- `src/ScenePlayer.ts`：canvas、WebGPURenderer、描画パス、描画ループとシーン切り替え。
 - `src/main.ts`：設定、再生、一時停止、時刻指定、書き出しUI。
 - `src/exportVideo.ts`：MediaBunnyによるフレーム単位のMP4出力。
+
+シーンと共通処理の責務、切り替え時の挙動と調整値は [docs/spec.md](docs/spec.md) を参照してください。現在はライトトンネルのみで、シーン選択UIは未実装です。
 
 各インスタンスの配置番号と、外部から渡す時刻で位相を計算します。半径は `phase ** exponent * 2.8`、仮想深度は `1 - phase` を用い、XYには画面比率を補正します。WebGPUとWebGLのクリップ深度範囲を分け、深度テスト・深度書き込みを使用しています。標準のFrustum Cullingは無効です。
 

@@ -1,5 +1,6 @@
 import './style.scss'
 import { TunnelScene } from './TunnelScene'
+import { ScenePlayer } from './ScenePlayer'
 import { exportVideo } from './exportVideo'
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
@@ -32,11 +33,11 @@ const parameters = element<HTMLFieldSetElement>('parameters')
 const timeline = element<HTMLInputElement>('timeline')
 const status = element<HTMLParagraphElement>('status')
 const download = element<HTMLAnchorElement>('download')
-const scene = new TunnelScene(document.querySelector('canvas')!)
+const scene = new TunnelScene()
+const player = new ScenePlayer(document.querySelector('canvas')!, scene)
 const settings = scene.settings
 let playing = true
 let exporting = false
-let time = 0
 let lastTime = performance.now()
 let previewFrame: Promise<void> = Promise.resolve()
 let downloadUrl: string | undefined
@@ -49,7 +50,7 @@ for (const key of Object.keys(settings) as (keyof typeof settings)[]) {
   input.addEventListener('input', () => {
     settings[key] = Number(input.value)
     output.value = input.value
-    time %= scene.duration
+    player.time %= player.duration
   })
 }
 
@@ -57,7 +58,7 @@ function updatePlay() { play.textContent = playing ? '一時停止' : '再生' }
 play.addEventListener('click', () => { playing = !playing; updatePlay() })
 timeline.addEventListener('input', () => {
   playing = false
-  time = Number(timeline.value) * scene.duration
+  player.time = Number(timeline.value) * player.duration
   updatePlay()
 })
 
@@ -65,11 +66,11 @@ async function preview(now: number) {
   const delta = (now - lastTime) / 1000
   lastTime = now
   if (!exporting) {
-    if (playing) time = (time + delta) % scene.duration
-    timeline.value = String(time / scene.duration)
-    element<HTMLOutputElement>('clock').value = `${time.toFixed(2)} s`
+    if (playing) player.time = (player.time + delta) % player.duration
+    timeline.value = String(player.time / player.duration)
+    element<HTMLOutputElement>('clock').value = `${player.time.toFixed(2)} s`
     try {
-      previewFrame = scene.renderAt(time)
+      previewFrame = player.renderAt(player.time)
       await previewFrame
     } catch (error) { showError(error); return }
   }
@@ -85,11 +86,11 @@ exportButton.addEventListener('click', async () => {
   exporting = true
   parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = true
   download.hidden = true
-  const savedTime = time
+  const savedTime = player.time
   try {
     await previewFrame
     status.textContent = 'MP4の書き出しを準備しています…'
-    const blob = await exportVideo(scene, (progress) => {
+    const blob = await exportVideo(player, (progress) => {
       status.textContent = `MP4を書き出しています… ${Math.round(progress * 100)}%`
     })
     if (downloadUrl) URL.revokeObjectURL(downloadUrl)
@@ -100,14 +101,14 @@ exportButton.addEventListener('click', async () => {
     status.textContent = '書き出しが完了しました。'
   } catch (error) { showError(error) }
   finally {
-    time = savedTime
+    player.time = savedTime
     lastTime = performance.now()
     parameters.disabled = play.disabled = exportButton.disabled = timeline.disabled = false
     exporting = false
   }
 })
 
-scene.init().then(() => {
+player.init().then(() => {
   status.textContent = '描画の準備ができました。'
   play.disabled = exportButton.disabled = false
   lastTime = performance.now()
